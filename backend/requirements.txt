@@ -1,0 +1,13 @@
+alembic==1.16.5
+bcrypt==4.0.1
+email-validator==2.3.0
+fastapi==0.116.1
+httpx==0.28.1
+passlib==1.7.4
+pydantic==2.11.7
+PyMySQL==1.1.1
+pytest==8.3.5
+python-dotenv==1.1.1
+python-jose==3.5.0
+SQLAlchemy==2.0.43
+uvicorn==0.35.0
