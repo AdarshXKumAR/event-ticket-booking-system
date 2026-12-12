@@ -67,6 +67,8 @@ event-ticket-booking-system/
 │   ├── package.json
 │   ├── tailwind.config.js
 │   └── vite.config.js
+├── docs/
+│   └── screenshots/               # Application screenshots
 ├── prompts/                       # Complete exported AI session logs
 ├── DECISIONS.md
 └── README.md
@@ -176,7 +178,35 @@ npm run build
 
 ## Screenshots
 
-> Add screenshots of the live UI (Login/Register, Events Dashboard, Search & Booking Modal, My Bookings, and Admin Controls) under `docs/screenshots/` and link them here before final submission.
+### 1. Login Page
+![Login Page](docs/screenshots/01-login.png)
+
+### 2. User Registration
+![User Registration](docs/screenshots/02-register.png)
+
+### 3. Events Dashboard
+![Events Dashboard](docs/screenshots/03-events-dashboard.png)
+
+### 4. Ticket Booking
+![Ticket Booking Modal](docs/screenshots/04-booking-modal.png)
+
+### 5. My Bookings
+![My Bookings](docs/screenshots/05-my-bookings.png)
+
+### 6. Admin Dashboard
+![Admin Dashboard](docs/screenshots/06-admin-dashboard.png)
+
+### 7. Create Event
+![Create Event](docs/screenshots/07-create-event.png)
+
+### 8. Edit Event
+![Edit Event](docs/screenshots/08-edit-event.png)
+
+### 9. Add Seats
+![Add Seats](docs/screenshots/09-add-seats.png)
+
+### 10. API Documentation (Swagger UI)
+![API Documentation](docs/screenshots/10-api-documentation.png)
 
 ---
 
