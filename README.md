@@ -1,25 +1,22 @@
-# Event Ticket Booking System — Backend
+# Event Ticket Booking System
 
-A RESTful backend API for an **Event Ticket Booking System** built with **FastAPI**, **SQLAlchemy 2.0**, **Alembic**, and **MySQL (InnoDB)**, following strict **Test-Driven Development (Red-Green-Refactor)** and clean layered architecture.
+A full-stack **Event Ticket Booking System** built with **FastAPI**, **SQLAlchemy 2.0**, **Alembic**, **MySQL (InnoDB)**, **React**, and **Tailwind CSS**, following **Test-Driven Development (Red-Green-Refactor)** and clean layered architecture.
 
 ---
 
 ## Tech Stack
 
-| Component | Technology |
+| Layer | Technology |
 |---|---|
-| Language | Python 3.12 |
-| Web Framework | FastAPI 0.116 |
+| Backend | Python 3.12, FastAPI 0.116, SQLAlchemy 2.0, Alembic, PyMySQL |
 | Database | MySQL 8.0 (InnoDB engine) |
-| ORM | SQLAlchemy 2.0 + PyMySQL |
-| Migrations | Alembic |
-| Auth & Security | JWT (`python-jose`), `bcrypt` via `passlib` |
-| Validation | Pydantic v2 |
-| Testing | `pytest`, FastAPI `TestClient` |
+| Auth & Security | JWT (`python-jose`), `bcrypt` via `passlib`, Pydantic v2 |
+| Frontend | React 18, Vite 6, Tailwind CSS 3, React Router 6, Lucide Icons |
+| Testing | `pytest`, FastAPI `TestClient`, Vitest, React Testing Library |
 
 ---
 
-## Backend Architecture
+## Project Structure
 
 ```text
 event-ticket-booking-system/
@@ -48,21 +45,28 @@ event-ticket-booking-system/
 │   │   │   ├── events.py          # /api/events/*
 │   │   │   └── bookings.py        # /api/events/{id}/book & /api/bookings/*
 │   │   ├── schemas/
-│   │   │   ├── auth.py
-│   │   │   ├── event.py
-│   │   │   └── booking.py
 │   │   ├── services/
-│   │   │   ├── auth_service.py
-│   │   │   ├── event_service.py
-│   │   │   └── booking_service.py
 │   │   └── main.py
 │   ├── tests/
 │   │   ├── unit/
 │   │   └── integration/
+│   ├── create_admin.py            # Helper script to create/promote an ADMIN account
 │   ├── .env.example
 │   ├── alembic.ini
 │   ├── pytest.ini
 │   └── requirements.txt
+├── frontend/
+│   ├── src/
+│   │   ├── api/client.js          # Fetch wrapper & API endpoints
+│   │   ├── context/AuthContext.jsx
+│   │   ├── components/            # Navbar, BookModal, EventFormModal, AddSeatsModal
+│   │   ├── pages/                 # LoginPage, RegisterPage, EventsDashboardPage, MyBookingsPage
+│   │   ├── test/App.test.jsx
+│   │   ├── App.jsx
+│   │   └── main.jsx
+│   ├── package.json
+│   ├── tailwind.config.js
+│   └── vite.config.js
 ├── prompts/                       # Complete exported AI session logs
 ├── DECISIONS.md
 └── README.md
@@ -80,7 +84,7 @@ event-ticket-booking-system/
 
 ## Setup & Running Locally
 
-### 1. Create Virtual Environment & Install Dependencies
+### 1. Backend Setup
 ```powershell
 cd backend
 python -m venv venv
@@ -88,8 +92,7 @@ python -m venv venv
 pip install -r requirements.txt
 ```
 
-### 2. Configure Environment Variables
-Copy `.env.example` to `.env` inside `backend/` and fill in your MySQL credentials:
+Copy `backend/.env.example` to `backend/.env` and set your MySQL credentials:
 ```env
 DATABASE_URL=mysql+pymysql://root:your_password@localhost:3306/event_booking_db
 TEST_DATABASE_URL=mysql+pymysql://root:your_password@localhost:3306/event_booking_test_db
@@ -98,7 +101,7 @@ ALGORITHM=HS256
 ACCESS_TOKEN_EXPIRE_MINUTES=60
 ```
 
-### 3. Create MySQL Databases & Run Migrations
+Create the MySQL databases and run migrations:
 ```sql
 CREATE DATABASE IF NOT EXISTS event_booking_db;
 CREATE DATABASE IF NOT EXISTS event_booking_test_db;
@@ -108,12 +111,26 @@ cd backend
 .\venv\Scripts\alembic.exe upgrade head
 ```
 
-### 4. Start the API Server
+(Optional) Create an Admin user to test Admin UI actions:
+```powershell
+cd backend
+.\venv\Scripts\python.exe create_admin.py --name "Admin User" --email "admin@example.com" --password "AdminPass123!"
+```
+
+Start the FastAPI backend:
 ```powershell
 cd backend
 .\venv\Scripts\uvicorn.exe app.main:app --reload
 ```
-Swagger UI: `http://127.0.0.1:8000/docs`
+API docs (Swagger UI): `http://127.0.0.1:8000/docs`
+
+### 2. Frontend Setup
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+Open the React app at `http://localhost:5173`.
 
 ---
 
@@ -138,22 +155,28 @@ Swagger UI: `http://127.0.0.1:8000/docs`
 
 ---
 
-## Testing
+## Test Report
 
-### Unit Tests (No DB required)
-```powershell
-cd backend
-.\venv\Scripts\python.exe -m pytest tests\unit -v
-```
-Current observed result: **38 passed**.
-
-### Full Suite Including MySQL InnoDB Integration Tests
-Ensure `event_booking_test_db` exists and `TEST_DATABASE_URL` is configured in `backend/.env`, then run:
+### Backend (`pytest`)
 ```powershell
 cd backend
 .\venv\Scripts\python.exe -m pytest -v
 ```
-Latest observed full test run: **50 passed** (38 unit tests + 12 MySQL InnoDB integration & concurrency tests in `18.79s`).
+- **Observed Result**: **50 passed** (38 unit tests + 12 MySQL InnoDB integration & concurrency tests in `18.79s`).
+
+### Frontend (`vitest` + Vite production build)
+```powershell
+cd frontend
+npm test
+npm run build
+```
+- **Observed Result**: **3 passed** (`src/test/App.test.jsx`), production bundle built cleanly (`dist/`).
+
+---
+
+## Screenshots
+
+> Add screenshots of the live UI (Login/Register, Events Dashboard, Search & Booking Modal, My Bookings, and Admin Controls) under `docs/screenshots/` and link them here before final submission.
 
 ---
 
@@ -162,6 +185,7 @@ Latest observed full test run: **50 passed** (38 unit tests + 12 MySQL InnoDB in
 - **AI Tool Used**: Google Antigravity
 - **How It Was Used**:
   - Reviewed the prior `Event-Management-System-FastAPI-main` codebase and mapped reusable architectural patterns (`app/core`, `app/dependencies`, `app/exceptions`, `app/routers`, `app/schemas`, `app/services`, `alembic`) to the assessment requirements.
-  - Practiced TDD (Red-Green-Refactor) by generating initial unit tests and MySQL concurrency integration tests before implementing services and routes.
+  - Practiced TDD (Red-Green-Refactor) by writing unit tests and MySQL concurrency integration tests before implementing services and routes.
   - Designed InnoDB `SELECT ... FOR UPDATE` transaction handling to prevent race-condition overselling and enforce clean rollbacks.
-- **Reflection**: Using AI accelerated scaffolding and edge-case test design (such as Python `bool` being a subclass of `int` and naive vs. UTC datetime handling in MySQL), while keeping architecture and business rules transparent and reviewable.
+  - Scaffolded the React + Tailwind CSS single-page application and Vitest UI component tests.
+- **Reflection**: Using AI accelerated scaffolding, edge-case test design (such as Python `bool` subclassing `int`, naive vs. UTC datetime handling in MySQL, and `REPEATABLE READ` snapshot isolation in multi-threaded tests), and responsive UI construction while keeping architecture and business rules transparent and reviewable.
