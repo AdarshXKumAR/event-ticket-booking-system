@@ -16,6 +16,7 @@ from app.exceptions.handlers import (
     unauthorized_handler,
 )
 from app.routers.auth import router as auth_router
+from app.routers.bookings import router as booking_router
 from app.routers.events import router as event_router
 
 app = FastAPI(
@@ -33,6 +34,7 @@ app.add_middleware(
 
 app.include_router(auth_router)
 app.include_router(event_router)
+app.include_router(booking_router)
 
 app.add_exception_handler(ResourceNotFoundException, resource_not_found_handler)
 app.add_exception_handler(BadRequestException, bad_request_handler)
