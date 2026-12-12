@@ -319,6 +319,7 @@ class TestBookingsAndCancellationAPI:
             json={"tickets": 2},
         )
         assert resp.status_code == 400
+        db_session.commit()
         db_session.refresh(past_evt)
         assert past_evt.available_seats == 15
 
@@ -337,27 +338,31 @@ class TestBookingsAndCancellationAPI:
         db_session.add(evt)
         db_session.commit()
         db_session.refresh(evt)
+        event_id = evt.id
+        user_headers = [auth_headers_for(regular_user), auth_headers_for(second_user)]
+        # Close the current REPEATABLE READ snapshot before concurrent requests run.
+        db_session.commit()
 
         barrier = threading.Barrier(2)
 
-        def attempt_book(user: User) -> int:
+        def attempt_book(headers: dict[str, str]) -> int:
             with TestClient(app) as local_client:
                 barrier.wait()
                 resp = local_client.post(
-                    f"/api/events/{evt.id}/book",
-                    headers=auth_headers_for(user),
+                    f"/api/events/{event_id}/book",
+                    headers=headers,
                     json={"tickets": 1},
                 )
                 return resp.status_code
 
         with ThreadPoolExecutor(max_workers=2) as pool:
-            statuses = list(pool.map(attempt_book, [regular_user, second_user]))
+            statuses = list(pool.map(attempt_book, user_headers))
 
         assert sorted(statuses) == [201, 409]
-        db_session.expire_all()
-        updated_evt = db_session.query(Event).filter(Event.id == evt.id).first()
+        db_session.commit()
+        updated_evt = db_session.query(Event).filter(Event.id == event_id).first()
         assert updated_evt.available_seats == 0
-        bookings_count = db_session.query(Booking).filter(Booking.event_id == evt.id).count()
+        bookings_count = db_session.query(Booking).filter(Booking.event_id == event_id).count()
         assert bookings_count == 1
 
     def test_cancellation_flow_and_edge_cases(
@@ -375,6 +380,7 @@ class TestBookingsAndCancellationAPI:
         db_session.add(evt)
         db_session.commit()
         db_session.refresh(evt)
+        db_session.commit()
 
         book_resp = client.post(
             f"/api/events/{evt.id}/book",
@@ -382,6 +388,9 @@ class TestBookingsAndCancellationAPI:
             json={"tickets": 4},
         )
         booking_id = book_resp.json()["id"]
+
+        db_session.commit()
+        assert db_session.query(Event).filter(Event.id == evt.id).first().available_seats == 6
 
         # Non-owner cannot cancel
         non_owner_resp = client.post(
@@ -398,7 +407,7 @@ class TestBookingsAndCancellationAPI:
         assert cancel_resp.status_code == 200
         assert cancel_resp.json()["status"] == "CANCELLED"
 
-        db_session.expire_all()
+        db_session.commit()
         assert db_session.query(Event).filter(Event.id == evt.id).first().available_seats == 10
 
         # Double cancellation rejected and seat count unchanged
@@ -407,7 +416,7 @@ class TestBookingsAndCancellationAPI:
             headers=auth_headers_for(regular_user),
         )
         assert double_resp.status_code == 400
-        db_session.expire_all()
+        db_session.commit()
         assert db_session.query(Event).filter(Event.id == evt.id).first().available_seats == 10
 
     def test_cancel_after_event_started_rejected(
@@ -437,11 +446,12 @@ class TestBookingsAndCancellationAPI:
         db_session.add(booking)
         db_session.commit()
         db_session.refresh(booking)
+        db_session.commit()
 
         resp = client.post(
             f"/api/bookings/{booking.id}/cancel",
             headers=auth_headers_for(regular_user),
         )
         assert resp.status_code == 400
-        db_session.expire_all()
+        db_session.commit()
         assert db_session.query(Event).filter(Event.id == evt.id).first().available_seats == 5

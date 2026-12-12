@@ -153,6 +153,7 @@ Ensure `event_booking_test_db` exists and `TEST_DATABASE_URL` is configured in `
 cd backend
 .\venv\Scripts\python.exe -m pytest -v
 ```
+Latest observed full test run: **50 passed** (38 unit tests + 12 MySQL InnoDB integration & concurrency tests in `18.79s`).
 
 ---
 
