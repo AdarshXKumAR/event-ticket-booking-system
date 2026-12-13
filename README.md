@@ -69,7 +69,7 @@ event-ticket-booking-system/
 │   └── vite.config.js
 ├── docs/
 │   └── screenshots/               # Application screenshots
-├── prompts/                       # Complete exported AI session logs
+├── prompts/                       # AI conversation history and share links
 ├── DECISIONS.md
 └── README.md
 ```
@@ -109,24 +109,24 @@ CREATE DATABASE IF NOT EXISTS event_booking_db;
 CREATE DATABASE IF NOT EXISTS event_booking_test_db;
 ```
 ```powershell
-cd backend
 .\venv\Scripts\alembic.exe upgrade head
 ```
 
 (Optional) Create an Admin user to test Admin UI actions:
 ```powershell
-cd backend
 .\venv\Scripts\python.exe create_admin.py --name "Admin User" --email "admin@example.com" --password "AdminPass123!"
 ```
 
 Start the FastAPI backend:
 ```powershell
-cd backend
 .\venv\Scripts\uvicorn.exe app.main:app --reload
 ```
 API docs (Swagger UI): `http://127.0.0.1:8000/docs`
 
 ### 2. Frontend Setup
+
+Open a new terminal from the project root and run:
+
 ```powershell
 cd frontend
 npm install
@@ -212,10 +212,32 @@ npm run build
 
 ## My AI Usage
 
-- **AI Tool Used**: Google Antigravity
-- **How It Was Used**:
-  - Reviewed the prior `Event-Management-System-FastAPI-main` codebase and mapped reusable architectural patterns (`app/core`, `app/dependencies`, `app/exceptions`, `app/routers`, `app/schemas`, `app/services`, `alembic`) to the assessment requirements.
-  - Practiced TDD (Red-Green-Refactor) by writing unit tests and MySQL concurrency integration tests before implementing services and routes.
-  - Designed InnoDB `SELECT ... FOR UPDATE` transaction handling to prevent race-condition overselling and enforce clean rollbacks.
-  - Scaffolded the React + Tailwind CSS single-page application and Vitest UI component tests.
-- **Reflection**: Using AI accelerated scaffolding, edge-case test design (such as Python `bool` subclassing `int`, naive vs. UTC datetime handling in MySQL, and `REPEATABLE READ` snapshot isolation in multi-threaded tests), and responsive UI construction while keeping architecture and business rules transparent and reviewable.
+### AI Tools Used
+
+- Google Antigravity
+- ChatGPT
+
+### How They Were Used
+
+**Google Antigravity**
+
+- Reviewed architectural patterns from my previous FastAPI project and mapped them to the assessment requirements.
+- Assisted with backend and frontend implementation using FastAPI, MySQL, React and Tailwind CSS.
+- Assisted with the TDD workflow, unit tests, integration tests and concurrency testing.
+- Designed InnoDB transaction handling using `SELECT ... FOR UPDATE` to prevent ticket overselling and ensure consistent rollbacks.
+- Assisted with frontend component testing and technical documentation.
+
+**ChatGPT**
+
+- Helped understand the assessment requirements and formulate a structured development strategy.
+- Assisted with technology selection, architectural planning and understanding TDD practices.
+- Provided guidance on testing, documentation, GitHub and assessment submission requirements.
+
+### Reflection
+
+Using AI accelerated development, helped identify edge cases and improved my understanding of backend architecture, database transactions, concurrency handling and testing practices. It also helped me understand the importance of reviewing and validating AI-generated implementations rather than relying on them blindly.
+
+### AI Conversation History
+
+- [Google Antigravity Conversation](prompts/antigravity_transcript_full.jsonl)
+- [ChatGPT Assessment Strategy](https://chatgpt.com/share/6b1e9fe4-22f0-83ec-acc4-09746151944a)
