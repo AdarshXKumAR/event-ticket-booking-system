@@ -164,7 +164,7 @@ Open the React app at `http://localhost:5173`.
 cd backend
 .\venv\Scripts\python.exe -m pytest -v
 ```
-- **Observed Result**: **50 passed** (38 unit tests + 12 MySQL InnoDB integration & concurrency tests in `18.79s`).
+- **Observed Result**: **50 passed** (38 unit tests + 12 MySQL InnoDB integration & concurrency tests in `15.36s`).
 
 ### Frontend (`vitest` + Vite production build)
 ```powershell
@@ -172,7 +172,7 @@ cd frontend
 npm test
 npm run build
 ```
-- **Observed Result**: **3 passed** (`src/test/App.test.jsx`), production bundle built cleanly (`dist/`).
+- **Observed Result**: **3 passed** (`src/test/App.test.jsx`), production bundle built successfully in 3.57s (`dist/`).
 
 ---
 
