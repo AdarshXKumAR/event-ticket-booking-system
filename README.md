@@ -241,3 +241,4 @@ Using AI accelerated development, helped identify edge cases and improved my und
 
 - [Google Antigravity Conversation](prompts/antigravity_transcript_full.jsonl)
 - [ChatGPT Assessment Strategy](https://chatgpt.com/share/6b1e9fe4-22f0-83ec-acc4-09746151944a)
+- [ChatGPT Submission Guidance](https://chatgpt.com/share/6b1ea7cb-76a8-83e8-b2b8-696dc96fad93)
